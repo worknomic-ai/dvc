@@ -7,7 +7,7 @@ from tests.basic_env import TestDvc
 
 def dvc_run(*args):
     env = os.environ.copy()
-    root = "/tmp/hivolve/6efc4306-470/member-6a551741-81d"
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     env["PYTHONPATH"] = root + ":" + env.get("PYTHONPATH", "")
     cp = subprocess.run(["python3", "-m", "dvc"] + list(args), env=env, capture_output=True)
     if cp.returncode != 0:

@@ -7,8 +7,14 @@ from tests.basic_env import TestDvc
 
 def dvc_run(*args):
     env = os.environ.copy()
-    env["PYTHONPATH"] = ".:" + env.get("PYTHONPATH", "")
-    return subprocess.run(["python3", "-m", "dvc"] + list(args), env=env, capture_output=True)
+    root = "/tmp/hivolve/6efc4306-470/member-6a551741-81d"
+    env["PYTHONPATH"] = root + ":" + env.get("PYTHONPATH", "")
+    cp = subprocess.run(["python3", "-m", "dvc"] + list(args), env=env, capture_output=True)
+    if cp.returncode != 0:
+        print("dvc_run failed with return code", cp.returncode)
+        print("stdout:", cp.stdout.decode())
+        print("stderr:", cp.stderr.decode())
+    return cp
 
 class TestWdirMd5(TestDvc):
     def test_portability(self):
@@ -40,12 +46,12 @@ class TestWdirMd5(TestDvc):
             f.write("foo")
             
         # Implicit wdir
-        dvc_run("run", "-d", "foo", "-o", "bar", "cp foo bar", "-f", "--fname", "implicit.dvc")
+        dvc_run("run", "-d", "foo", "-o", "bar", "-f", "implicit.dvc", "cp foo bar")
         with open("implicit.dvc", "r") as f:
             md5_implicit = yaml.safe_load(f)["md5"]
             
         # Explicit wdir: .
-        dvc_run("run", "-w", ".", "-d", "foo", "-o", "baz", "cp foo baz", "-f", "--fname", "explicit.dvc")
+        dvc_run("run", "-w", ".", "-d", "foo", "-o", "baz", "-f", "explicit.dvc", "cp foo baz")
         with open("explicit.dvc", "r") as f:
             md5_explicit = yaml.safe_load(f)["md5"]
             

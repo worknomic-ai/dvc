@@ -1,0 +1,11 @@
+cmd: cp foo baz
+deps:
+- md5: acbd18db4cc2f85cedef654fccc4a4d8
+  path: foo
+md5: 21005a5c9c0e2051f5ae58b736461fb0
+outs:
+- cache: true
+  md5: acbd18db4cc2f85cedef654fccc4a4d8
+  metric: false
+  path: baz
+wdir: .

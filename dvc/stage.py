@@ -521,10 +521,11 @@ class Stage(object):
 
         return stage
 
-    def dumpd(self):
+    def dumpd(self, fname=None):
+        path = fname or self.path
         wdir = self.wdir
-        if self.path:
-            wdir = os.path.relpath(self.wdir, os.path.dirname(self.path))
+        if path:
+            wdir = os.path.relpath(self.wdir, os.path.dirname(path))
 
         return {
             key: value
@@ -549,13 +550,7 @@ class Stage(object):
                 file=os.path.relpath(fname)
             )
         )
-        d = self.dumpd()
-
-        wdir = os.path.relpath(self.wdir, os.path.dirname(fname))
-        if wdir != ".":
-            d[Stage.PARAM_WDIR] = wdir
-        else:
-            d.pop(Stage.PARAM_WDIR, None)
+        d = self.dumpd(fname=fname)
 
         with open(fname, "w") as fd:
             yaml.safe_dump(d, fd, default_flow_style=False)

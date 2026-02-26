@@ -105,11 +105,7 @@ class TestDefaultWorkingDirectory(TestDvc):
 
         with open(stage.relpath, "r") as fobj:
             d = yaml.safe_load(fobj)
-        self.assertEqual(d[stage.PARAM_WDIR], ".")
-
-        del d[stage.PARAM_WDIR]
-        with open(stage.relpath, "w") as fobj:
-            yaml.safe_dump(d, fobj, default_flow_style=False)
+        self.assertNotIn(stage.PARAM_WDIR, d)
 
         with self.dvc.state:
             stage = Stage.load(self.dvc, stage.relpath)

@@ -522,12 +522,16 @@ class Stage(object):
         return stage
 
     def dumpd(self):
+        wdir = self.wdir
+        if self.path:
+            wdir = os.path.relpath(self.wdir, os.path.dirname(self.path))
+
         return {
             key: value
             for key, value in {
                 Stage.PARAM_MD5: self.md5,
                 Stage.PARAM_CMD: self.cmd,
-                Stage.PARAM_WDIR: self.wdir,
+                Stage.PARAM_WDIR: wdir if wdir != "." else None,
                 Stage.PARAM_LOCKED: self.locked,
                 Stage.PARAM_DEPS: [d.dumpd() for d in self.deps],
                 Stage.PARAM_OUTS: [o.dumpd() for o in self.outs],
@@ -547,9 +551,12 @@ class Stage(object):
         )
         d = self.dumpd()
 
-        d[Stage.PARAM_WDIR] = os.path.relpath(
-            self.wdir, os.path.dirname(fname)
-        )
+        wdir = os.path.relpath(self.wdir, os.path.dirname(fname))
+        if wdir != ".":
+            d[Stage.PARAM_WDIR] = wdir
+        else:
+            d.pop(Stage.PARAM_WDIR, None)
+
         with open(fname, "w") as fd:
             yaml.safe_dump(d, fd, default_flow_style=False)
 
@@ -561,15 +568,7 @@ class Stage(object):
         d = self.dumpd()
 
         # NOTE: removing md5 manually in order to not affect md5s in deps/outs
-        if self.PARAM_MD5 in d.keys():
-            del d[self.PARAM_MD5]
-
-        # Ignore the wdir default value. In this case stage file w/o
-        # wdir has the same md5 as a file with the default value specified.
-        # It's important for backward compatibility with pipelines that
-        # didn't have WDIR in their stage files.
-        if d.get(self.PARAM_WDIR) == ".":
-            del d[self.PARAM_WDIR]
+        d.pop(self.PARAM_MD5, None)
 
         # NOTE: excluding parameters that don't affect the state of the
         # pipeline. Not excluding `OutputLOCAL.PARAM_CACHE`, because if

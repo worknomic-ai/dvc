@@ -46,13 +46,17 @@ class TestWdirMd5(TestDvc):
             f.write("foo")
             
         # Implicit wdir
-        dvc_run("run", "-d", "foo", "-o", "bar", "-f", "implicit.dvc", "cp foo bar")
+        dvc_run("run", "-d", "foo", "-o", "out", "-f", "implicit.dvc", "cp foo out")
         with open("implicit.dvc", "r") as f:
             md5_implicit = yaml.safe_load(f)["md5"]
             
+        os.remove("out")
+        os.remove("implicit.dvc")
+            
         # Explicit wdir: .
-        dvc_run("run", "-w", ".", "-d", "foo", "-o", "baz", "-f", "explicit.dvc", "cp foo baz")
+        dvc_run("run", "-w", ".", "-d", "foo", "-o", "out", "-f", "explicit.dvc", "cp foo out")
         with open("explicit.dvc", "r") as f:
             md5_explicit = yaml.safe_load(f)["md5"]
             
         self.assertEqual(md5_implicit, md5_explicit, "Implicit and explicit wdir: . should have same MD5")
+

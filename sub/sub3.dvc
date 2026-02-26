@@ -1,0 +1,10 @@
+cmd: cp data out
+deps:
+- md5: 6137cde4893c59f76f005a8123d8e8e6
+  path: data
+md5: 4190da8877c5333d008e6549139bd242
+outs:
+- cache: true
+  md5: 6137cde4893c59f76f005a8123d8e8e6
+  metric: false
+  path: out

@@ -621,14 +621,14 @@ class TestCmdRunWorkingDirectory(TestDvc):
         )
         with open(stage.relpath, "r") as fobj:
             d = yaml.safe_load(fobj)
-        self.assertEqual(d[Stage.PARAM_WDIR], ".")
+        self.assertNotIn(Stage.PARAM_WDIR, d)
 
         stage = self.dvc.run(
             cmd="echo test > {}".format(self.BAR), outs=[self.BAR]
         )
         with open(stage.relpath, "r") as fobj:
             d = yaml.safe_load(fobj)
-        self.assertEqual(d[Stage.PARAM_WDIR], ".")
+        self.assertNotIn(Stage.PARAM_WDIR, d)
 
     def test_fname_changes_path_and_wdir(self):
         dname = "dir"
